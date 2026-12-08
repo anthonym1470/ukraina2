@@ -416,11 +416,9 @@ body{font-family:-apple-system,'SF Pro Text','Inter',system-ui,sans-serif;color:
         </div>
       </div>
       <div style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px" id="flash-hint">Appuyez pour révéler la réponse</div>
-      <div class="anki-btns" id="flash-btns">
-        <button class="anki-btn again" onclick="rateFlash(0)">Encore<br><span style="font-size:10px;opacity:.6">À revoir</span></button>
-        <button class="anki-btn hard" onclick="rateFlash(1)">Difficile<br><span style="font-size:10px;opacity:.6">Presque</span></button>
-        <button class="anki-btn good" onclick="rateFlash(2)">Bien<br><span style="font-size:10px;opacity:.6">Correct</span></button>
-        <button class="anki-btn easy" onclick="rateFlash(3)">Facile<br><span style="font-size:10px;opacity:.6">Parfait</span></button>
+      <div class="anki-btns" id="flash-btns" style="grid-template-columns:1fr 1fr">
+        <button class="anki-btn again" onclick="rateFlash(0)" style="padding:16px 4px;font-size:15px">✗ Faux</button>
+        <button class="anki-btn easy" onclick="rateFlash(3)" style="padding:16px 4px;font-size:15px">✓ Juste</button>
       </div>
       <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:500;margin-top:6px" id="flash-queue"></div>
     </div>
@@ -2713,8 +2711,7 @@ function rateFlash(r){
     const card=flashDeck[flashIdx];
     const i=card.vocabIdx!==undefined?card.vocabIdx:VOCAB.findIndex(w=>w.ua===card.ua);
     if(i!==-1){
-      if(r===3){ known.add(i); }
-      else if(r===0||r===1){ known.delete(i); }
+      if(r>=2){ known.add(i); } else { known.delete(i); }
       saveData();updateAll();
       if(document.getElementById('page-vocab').classList.contains('on')) renderVocab();
     }
@@ -2722,8 +2719,7 @@ function rateFlash(r){
     const card=flashDeck[flashIdx];
     const i=VERBS.findIndex(v=>v.inf===card.ua);
     if(i!==-1){
-      if(r===2||r===3){ knownVerbs.add(i); }
-      else if(r===0||r===1){ knownVerbs.delete(i); }
+      if(r>=2){ knownVerbs.add(i); } else { knownVerbs.delete(i); }
       saveData();updateAll();
       if(document.getElementById('page-vocab').classList.contains('on')) renderVocab();
     }
@@ -2731,8 +2727,7 @@ function rateFlash(r){
     const card=flashDeck[flashIdx];
     const i=PHRASES.findIndex(p=>p.ua===card.ua);
     if(i!==-1){
-      if(r===2||r===3){ knownPhrases.add(i); }
-      else if(r===0||r===1){ knownPhrases.delete(i); }
+      if(r>=2){ knownPhrases.add(i); } else { knownPhrases.delete(i); }
       saveData();
       if(document.getElementById('page-phrases').classList.contains('on')) renderPhrases();
     }
@@ -2740,8 +2735,7 @@ function rateFlash(r){
     const card=flashDeck[flashIdx];
     const i=card.tradIdx!==undefined?card.tradIdx:tradList.findIndex(t=>t.ua===card.ua);
     if(i!==-1){
-      if(r===3){ tradList[i].known=true; }
-      else if(r===0||r===1){ tradList[i].known=false; }
+      tradList[i].known=(r>=2);
       saveTradData();
       if(document.getElementById('page-trad').classList.contains('on')) renderTrad();
     }
