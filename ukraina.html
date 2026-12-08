@@ -2740,10 +2740,7 @@ function rateFlash(r){
       if(document.getElementById('page-trad').classList.contains('on')) renderTrad();
     }
   }
-  if(r===0){
-    const c=flashDeck.splice(flashIdx,1)[0];
-    flashDeck.splice(Math.min(flashIdx+3,flashDeck.length),0,c);
-  } else { flashIdx++; }
+  flashIdx++;
   showFlashCard();
   haptic();
 }
