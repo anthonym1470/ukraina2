@@ -407,11 +407,13 @@ body{font-family:-apple-system,'SF Pro Text','Inter',system-ui,sans-serif;color:
         <div style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--muted);margin-bottom:10px;text-transform:uppercase">Français</div>
         <div style="font-size:30px;font-weight:700;color:var(--text);letter-spacing:-.5px;text-align:center;line-height:1.3" id="fl-fr"></div>
         <div style="font-size:13px;color:var(--muted);margin-top:10px;font-style:italic" id="fl-ctx"></div>
+        <div style="font-size:14px;color:var(--acc2);margin-top:14px;font-style:italic;line-height:1.5;text-align:center;padding:0 8px" id="fl-exfr"></div>
         <!-- Verso UA (caché) -->
         <div class="anki-back" id="flash-back">
           <div style="font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;text-transform:uppercase">Ukrainien</div>
           <div style="font-size:32px;font-weight:700;color:var(--text);letter-spacing:-.5px" id="fl-ua"></div>
           <div style="font-size:13px;color:var(--acc4);font-style:italic;margin-top:6px" id="fl-tr"></div>
+          <div style="font-size:14px;color:var(--acc2);margin-top:14px;font-style:italic;line-height:1.5;text-align:center;padding:0 8px" id="fl-exua"></div>
           <button class="speak-btn" id="fl-speak" onclick="speak(document.getElementById('fl-ua').textContent,event)" style="margin:12px auto 0">🔊</button>
         </div>
       </div>
@@ -2647,6 +2649,13 @@ function selFlashCat(c){
   initFlash();
 }
 
+function splitEx(w){
+  const ex=getExample(w);
+  if(!ex||/\(pluriel\)\s*$/.test(ex)) return {ua:'',fr:''};
+  const k=ex.lastIndexOf(' (');
+  if(k<0||!ex.endsWith(')')) return {ua:ex,fr:''};
+  return {ua:ex.slice(0,k).trim(),fr:ex.slice(k+2,-1).trim()};
+}
 function buildFlashDeck(){
   if(flashMode==='trad'){
     if(tradList.length===0) return [];
@@ -2659,7 +2668,7 @@ function buildFlashDeck(){
       const filtered=pool.filter(w=>!known.has(VOCAB.indexOf(w)));
       if(filtered.length>0) pool=filtered;
     }
-    return shuffle(pool).map(w=>({fr:w.fr,ua:w.ua,tr:w.tr,ctx:w.cat+' · '+w.lvl.toUpperCase(),vocabIdx:VOCAB.indexOf(w)}));
+    return shuffle(pool).map(w=>{const e=splitEx(w);return {fr:w.fr,ua:w.ua,tr:w.tr,ctx:w.cat+' · '+w.lvl.toUpperCase(),vocabIdx:VOCAB.indexOf(w),exUa:e.ua,exFr:e.fr};});
   } else if(flashMode==='phrases'){
     let pool=flashCatSel==='Tous'?PHRASES:PHRASES.filter(p=>p.cat===flashCatSel);
     if(pool.length===0) pool=PHRASES;
@@ -2774,6 +2783,8 @@ function showFlashCard(){
   document.getElementById('fl-ctx').textContent=c.ctx||'';
   document.getElementById('fl-ua').textContent=c.ua;
   document.getElementById('fl-tr').textContent=c.tr||'';
+  document.getElementById('fl-exfr').textContent=c.exFr||'';
+  document.getElementById('fl-exua').textContent=c.exUa||'';
   document.getElementById('flash-back').className='anki-back';
   document.getElementById('flash-btns').className='anki-btns';
   document.getElementById('flash-hint').style.display='block';
